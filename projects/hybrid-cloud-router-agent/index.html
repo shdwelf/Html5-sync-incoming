@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hybrid Cloud Router Agent</title>
+<style>
+:root{color-scheme:dark;font:15px system-ui;background:#07111f;color:#e5eef8}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#103047 0,transparent 55%),#07111f;min-height:100vh}.wrap{max-width:980px;margin:auto;padding:36px 20px}.top,.panel{border:1px solid #24394b;background:#0c1b2a;border-radius:14px;padding:22px;margin-bottom:18px}.top h1{margin:0;font-size:25px}.sub,.muted{color:#91a6ba}.tag{display:inline-block;color:#7ee7d1;border:1px solid #276b62;border-radius:20px;padding:4px 9px;font-size:12px;margin-top:10px}label{display:block;color:#a9bed0;margin:14px 0 7px}input,textarea{width:100%;background:#06111c;border:1px solid #30475b;border-radius:9px;padding:12px;color:#eef7ff;font:inherit}textarea{min-height:130px;resize:vertical}button{background:#56dfc4;color:#06201d;border:0;border-radius:9px;padding:12px 18px;font-weight:700;cursor:pointer;margin-top:14px}button:disabled{opacity:.5}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.result{white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere}.status{font-size:13px;color:#9bb1c4}.error{color:#ff9d9d}.metric{color:#7ee7d1;font-family:ui-monospace,monospace}small{color:#8096aa}
+</style>
+</head>
+<body><main class="wrap">
+<section class="top"><h1>router / agent</h1><div class="sub">Hybrid-cloud AI router · Fireworks live inference · no local model storage</div><span class="tag">FIREWORKS PRIMARY</span><p class="muted">This is an early working gateway dashboard. Routing intelligence is heuristic and is not a trained model.</p><div id="health" class="status">Checking service…</div></section>
+<section class="panel"><h2>Live cloud inference</h2><p class="muted">Your gateway token is used only for this browser session and is not saved to the server.</p>
+<label for="token">Router access token</label><input id="token" type="password" autocomplete="off" placeholder="Paste the ROUTER_ACCESS_TOKEN you set in Railway">
+<label for="prompt">Prompt</label><textarea id="prompt" placeholder="Ask Fireworks a question…"></textarea>
+<div class="row"><button id="send">Send to Fireworks</button><span id="status" class="status">Ready</span></div></section>
+<section class="panel"><h2>Response</h2><div id="meta" class="metric"></div><p id="answer" class="result muted">No request yet.</p></section>
+<section class="panel"><h3>Next build stages</h3><ol class="muted"><li>Router scoring and provider selection with measured outcomes</li><li>Data Collector with source, rights, and provenance records</li><li>Evaluation Brain with verified quality labels</li><li>Training Engine for authorized datasets only</li></ol></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function health(){try{const r=await fetch('/api/health');const d=await r.json();$('health').textContent=d.ok?'API online · '+d.provider+' · '+(d.configured?'provider key configured':'provider key missing'):'API unavailable';}catch{$('health').textContent='Health check failed';}}
+$('send').onclick=async()=>{const prompt=$('prompt').value.trim(),token=$('token').value;if(!prompt||!token){$('status').textContent='Enter a prompt and gateway token.';return;}$('send').disabled=true;$('status').textContent='Calling Fireworks…';$('answer').textContent='';$('meta').textContent='';try{const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+token},body:JSON.stringify({prompt})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed');$('answer').textContent=d.answer;$('meta').textContent=d.model+' · '+d.latencyMs+' ms'+(d.usage?' · tokens '+JSON.stringify(d.usage):'');$('status').textContent='Complete';}catch(e){$('answer').textContent=e.message;$('answer').className='result error';$('status').textContent='Request failed';}finally{$('send').disabled=false;}};
+health();
+</script></body></html>
